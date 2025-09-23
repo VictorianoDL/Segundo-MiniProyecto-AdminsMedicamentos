@@ -17,9 +17,11 @@ type Paciente = {
 
 interface TablaPacientesProps {
     pacientes: Paciente[];
+    onEdit: (paciente: Paciente) => void;
+    onDelete: (id: number) => void;
 }
 
-const TablaPacientes: React.FC<TablaPacientesProps> = ({ pacientes }) => {
+const TablaPacientes: React.FC<TablaPacientesProps> = ({ pacientes, onEdit, onDelete }) => {
     const [entregado,botonEntregado] = useState(false);
 
     return (
@@ -31,6 +33,7 @@ const TablaPacientes: React.FC<TablaPacientesProps> = ({ pacientes }) => {
                         <th className="text-center">Edad</th>
                         <th className="text-center">Teléfono</th>
                         <th>Medicaciones</th>
+                        <th className="text-center">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -47,14 +50,18 @@ const TablaPacientes: React.FC<TablaPacientesProps> = ({ pacientes }) => {
                                             <li className="list-group-item">{med.dosisMg}mg</li>
                                             <li className="list-group-item">{med.horario} hs </li>
                                             <li className="list-group-item ">
-                                                {med.entregado === true ? 
-                                                <button type="button" className="btn btn-success btn-sm" onClick={()=>{botonEntregado(!entregado)}}>Give</button> 
-                                                : 
+                                                {med.entregado === true ?
+                                                <button type="button" className="btn btn-success btn-sm" onClick={()=>{botonEntregado(!entregado)}}>Give</button>
+                                                :
                                                 <button type="button" className="btn btn-danger btn-sm" onClick={()=>{botonEntregado(!entregado)}}>Not Give</button>}
                                             </li>
                                         </ul>
                                     ))}
                                 </ul>
+                            </td>
+                            <td className="text-center">
+                                <button className="btn btn-warning btn-sm me-1" onClick={() => onEdit(paciente)}>Editar</button>
+                                <button className="btn btn-danger btn-sm" onClick={() => onDelete(paciente.id)}>Eliminar</button>
                             </td>
                         </tr>
                     ))}

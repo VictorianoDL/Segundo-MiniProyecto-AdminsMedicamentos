@@ -3,6 +3,7 @@ import './App.css'
 import SidebarUrgencias from "./Components/SidebarUrgencias";
 import TablaPacientes from "./Components/TablaPacientes";
 import TablaMedicamentos from "./Components/TablaMedicamentos";
+import PatientForm from "./Components/PatientForm";
 
 type Medicacion = {
     nombre: string;
@@ -29,7 +30,9 @@ const App: React.FC = () => {
     const [vista, setVista] = useState<"pacientes" | "medicamentos">("pacientes");
     const [pacientes, setPacientes] = useState<Paciente[]>([]);
     const [medicamentos, setMedicamentos] = useState<Medicamento[]>([]);
-    const [horaActual, setHoraActual] = useState<string>("");
+    const [showForm, setShowForm] = useState(false);
+    const [editingPaciente, setEditingPaciente] = useState<Paciente | undefined>();
+    // const [horaActual, setHoraActual] = useState<string>("");
 
     useEffect(() => {
         fetch("https://66bfd58442533c4031472b3c.mockapi.io/api/Pacientes")
@@ -40,42 +43,78 @@ const App: React.FC = () => {
             .then((res) => res.json())
             .then((data) => setMedicamentos(data));
 
-        const interval = setInterval(() => {
-            const now = new Date();
-            setHoraActual(
-                now.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
-            );
-        }, 60000);
+        // const interval = setInterval(() => {
+        //     const now = new Date();
+        //     setHoraActual(
+        //         now.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+        //     );
+        // }, 60000);
 
-        return () => clearInterval(interval);
+        // return () => clearInterval(interval);
     }, []);
 
     // const todasMedicaciones = pacientes.flatMap((p) => p.medicacion);
 
-    const postData = async ()=>{
-        const nuevoPaciente = {
-            nombre:"Julian",
-            edad:80,
-            telefonoContacto:"+54 11 4567-1234", 
-            medicacion: [
-                {
-                    "nombre": "Ibuprofeno",
-                    "dosisMg": 400,
-                    "horario": "14:00",
-                    "entregado": true
-                }
-            ]}
-        try{
+    const createPaciente = async (pacienteData: Omit<Paciente, 'id'>) => {
+        try {
             const response = await fetch("https://66bfd58442533c4031472b3c.mockapi.io/api/Pacientes", {
                 method: 'POST',
-                headers:{'Content-type': 'application/json'},
-                body:JSON.stringify(nuevoPaciente)
+                headers: { 'Content-type': 'application/json' },
+                body: JSON.stringify(pacienteData)
             });
-
-        }catch(error){
+            const newPaciente = await response.json();
+            setPacientes([...pacientes, newPaciente]);
+            setShowForm(false);
+        } catch (error) {
             console.log(error);
         }
-    }
+    };
+
+    const updatePaciente = async (pacienteData: Omit<Paciente, 'id'>) => {
+        if (!editingPaciente) return;
+        try {
+            const response = await fetch(`https://66bfd58442533c4031472b3c.mockapi.io/api/Pacientes/${editingPaciente.id}`, {
+                method: 'PUT',
+                headers: { 'Content-type': 'application/json' },
+                body: JSON.stringify(pacienteData)
+            });
+            const updatedPaciente = await response.json();
+            setPacientes(pacientes.map(p => p.id === editingPaciente.id ? updatedPaciente : p));
+            setShowForm(false);
+            setEditingPaciente(undefined);
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+    const deletePaciente = async (id: number) => {
+        try {
+            await fetch(`https://66bfd58442533c4031472b3c.mockapi.io/api/Pacientes/${id}`, {
+                method: 'DELETE'
+            });
+            setPacientes(pacientes.filter(p => p.id !== id));
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+    const handleFormSubmit = (pacienteData: Omit<Paciente, 'id'>) => {
+        if (editingPaciente) {
+            updatePaciente(pacienteData);
+        } else {
+            createPaciente(pacienteData);
+        }
+    };
+
+    const handleEdit = (paciente: Paciente) => {
+        setEditingPaciente(paciente);
+        setShowForm(true);
+    };
+
+    const handleCancel = () => {
+        setShowForm(false);
+        setEditingPaciente(undefined);
+    };
 
     return (
         <>
@@ -99,18 +138,29 @@ const App: React.FC = () => {
                         LM
                     </button>
                 </div>
-                <div id="divLista">         
+                <div id="divLista">
                     {vista === "pacientes" ? (
                         <>
-                            <button onClick={()=>postData()}>Nuevo</button>
+                            <button onClick={() => setShowForm(true)} className="btn btn-primary mb-3">Nuevo Paciente</button>
                             <h2 className="mb-3 text-primary">Lista de Pacientes</h2>
-                            <TablaPacientes pacientes={pacientes} />
+                            {showForm && (
+                                <PatientForm
+                                    onSubmit={handleFormSubmit}
+                                    onCancel={handleCancel}
+                                    initialData={editingPaciente}
+                                />
+                            )}
+                            <TablaPacientes
+                                pacientes={pacientes}
+                                onEdit={handleEdit}
+                                onDelete={deletePaciente}
+                            />
                         </>
                     ) : (
                         <>
                             <h2 className="mb-3 text-success">Lista de Medicamentos</h2>
                             <TablaMedicamentos medicamentos={medicamentos} />
-                        </>   
+                        </>
                     )}
                 </div>
                 <div id="tasks-urgentes">
