@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "nombre": "Paracetamol",
+    "stock": 25
+  },
+  {
+    "id": 2,
+    "nombre": "Enalapril",
+    "stock": 10
+  },
+  {
+    "id": 3,
+    "nombre": "Ibuprofeno",
+    "stock": 5
+  },
+  {
+    "id": 4,
+    "nombre": "Aspirina",
+    "stock": 40
+  },
+  {
+    "id": 5,
+    "nombre": "Atorvastatina",
+    "stock": 8
+  },
+  {
+    "id": 6,
+    "nombre": "Omeprazol",
+    "stock": 15
+  }
+]
